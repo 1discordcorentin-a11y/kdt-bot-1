@@ -1,0 +1,6 @@
+build=3889 world=7ff82b365a30 dbgWorld=7ff82b4bdf58 getname=7ff841f64940
+mods=7ff847d20000/7ff83cbe0000/7ff82bfa0000 getnative=7ff847d36e60
+  +00 v=7ff77eae3a58 vt=1124a51c0 hp=0.0 name=[player 65261]
+  +08 v=7ff77eae3a58 vt=1124a51c0 hp=0.0 name=[player 65261]
+  +10 v=5f92f5c0 vt=7ff841f64940 hp=-119019667456.0 name=[player 64221]
+  +18 v=0 vt=0 hp=0.0 name=[]

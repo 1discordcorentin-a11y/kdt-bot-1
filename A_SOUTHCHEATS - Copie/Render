@@ -1,0 +1,467 @@
+SouthExec\Hook\include\Core.cpp:13:        uintptr_t world = addr->SafeRead<uintptr_t>(worldAddr);
+SouthExec\Hook\include\Core.cpp:14:        uintptr_t localPlayer = addr->SafeRead<uintptr_t>(world + 0x8);
+SouthExec\Hook\include\Core.cpp:15:        if (!addr->IsValid(localPlayer)) return 0;
+SouthExec\Hook\include\Core.cpp:17:        Vector3 localPos = addr->SafeRead<Vector3>(localPlayer + visualPosOffset);
+SouthExec\Hook\include\Core.cpp:19:            Matrix4x4 localMatrix = addr->SafeRead<Matrix4x4>(localPlayer + 0x60);
+SouthExec\Hook\include\Core.cpp:24:            Matrix4x4 m = addr->SafeRead<Matrix4x4>(viewportPtr + off);
+SouthExec\Hook\include\Core.cpp:33:                float y = (resY * 0.5f) - (0.5f * (screenY * invW) * resY + 0.5f);
+SouthExec\Hook\include\Core.cpp:51:    uintptr_t viewportPtr = addr->SafeRead<uintptr_t>(addr->m_ViewPort);
+SouthExec\Hook\include\Core.cpp:52:    if (!addr->IsValid(viewportPtr)) return ImVec2(0, 0);
+SouthExec\Hook\include\Core.cpp:77:    uintptr_t world = addr->SafeRead<uintptr_t>(addr->m_World);
+SouthExec\Hook\include\Core.cpp:78:    uintptr_t localPlayer = addr->IsValid(world) ? addr->SafeRead<uintptr_t>(world + 0x8) : 0;
+SouthExec\Hook\include\Core.cpp:91:    Matrix4x4 matrix = addr->SafeRead<Matrix4x4>(viewportPtr + viewportOffset);
+SouthExec\Hook\include\Core.cpp:107:    screen.y = (resY * 0.5f) - (0.5f * screenY * resY + 0.5f);
+SouthExec\Hook\include\Core.cpp:117:    if (!addr || !addr->IsValid(cPed)) return Vector3();
+SouthExec\Hook\include\Core.cpp:119:    Matrix4x4 matrix = addr->SafeRead<Matrix4x4>(cPed + 0x60);
+SouthExec\Hook\include\Core.cpp:120:    Vector3 bone = addr->SafeRead<Vector3>(cPed + addr->m_BoneOffset + (boneid * 0x10));
+SouthExec\Hook\include\Core.cpp:133:    if (!addr || !addr->m_GetBonePos || !addr->IsValid(cPed)) return Vector3();
+SouthExec\Hook\include\Core.cpp:135:    auto GetBonePos = reinterpret_cast<void(__fastcall*)(uintptr_t, float*, int)>(addr->m_GetBonePos);
+SouthExec\main.cpp:26:#include "API/api-south/api-south.h"
+SouthExec\main.cpp:27:#include "API/api-exec/api-exec.h"
+SouthExec\main.cpp:58:#include "UIX -EM/click_sound.h"
+SouthExec\main.cpp:59:#include "UIX -EM/font_awesome_bytes.h"
+SouthExec\main.cpp:62:// #include "AntiDebug.h" // DISABLED: Anti-debugging only in loader.exe
+SouthExec\main.cpp:96:static ImVec2 g_KeybindOverlayPos = ImVec2(-1.0f, -1.0f);
+SouthExec\main.cpp:192:#include "UIX -EM/v_icons.h"
+SouthExec\main.cpp:193:#include "UIX -EM/south_logo_new.h"
+SouthExec\main.cpp:194:#include "UIX -EM/banner_new.h"
+SouthExec\main.cpp:224:static std::map<std::string, int> g_ItemKeybinds; // item label -> VK code
+SouthExec\main.cpp:276:// --- Ardium Dumper Infrastructure (Fixed-size buffer to prevent crashes) ---
+SouthExec\main.cpp:339:        g_KeybindOverlayPos.x = screenSize.x - width - 20.0f;
+SouthExec\main.cpp:359:                    g_KeybindOverlayDragOffset.x = mousePos.x - g_KeybindOverlayPos.x;
+SouthExec\main.cpp:360:                    g_KeybindOverlayDragOffset.y = mousePos.y - g_KeybindOverlayPos.y;
+SouthExec\main.cpp:363:                g_KeybindOverlayPos.x = mousePos.x - g_KeybindOverlayDragOffset.x;
+SouthExec\main.cpp:364:                g_KeybindOverlayPos.y = mousePos.y - g_KeybindOverlayDragOffset.y;
+SouthExec\main.cpp:375:    if (g_KeybindOverlayPos.x + width > screenSize.x) g_KeybindOverlayPos.x = screenSize.x - width;
+SouthExec\main.cpp:377:    if (g_KeybindOverlayPos.y + totalHeight > screenSize.y) g_KeybindOverlayPos.y = screenSize.y - totalHeight;
+SouthExec\main.cpp:383:    ImGui::PushFont(io.Fonts->Fonts[0]);
+SouthExec\main.cpp:384:    draw->AddRectFilled(ImVec2(startX, startY), ImVec2(startX + width, startY + 25.0f), IM_COL32(18, 18, 22, 220), 4.0f, ImDrawCornerFlags_Top);
+SouthExec\main.cpp:385:    draw->AddRectFilledMultiColor(ImVec2(startX, startY + 23.0f), ImVec2(startX + width, startY + 25.0f), IM_COL32(255, 79, 163, 255), IM_COL32(255, 79, 163, 0), IM_COL32(255, 79, 163, 0), IM_COL32(255, 79, 163, 255));
+SouthExec\main.cpp:388:    draw->AddText(ImGui::GetIO().Fonts->Fonts[2], 13.0f, ImVec2(startX + 8.0f, startY + 6.0f), IM_COL32(255, 79, 163, 255), "\xef\x84\x9c");
+SouthExec\main.cpp:389:    draw->AddText(ImVec2(startX + 26.0f, startY + 4.0f), IM_COL32(240, 240, 245, 255), "Keybinds");
+SouthExec\main.cpp:418:                            if (item.type == "check" || item.type == "scroll-check" || item.type == "slider-check" || item.type == "check-slider") {
+SouthExec\main.cpp:431:        draw->AddRectFilled(ImVec2(startX, currentY), ImVec2(startX + width, currentY + 22.0f), IM_COL32(14, 14, 16, 200));
+SouthExec\main.cpp:434:        draw->AddText(ImVec2(startX + 10.0f, currentY + 3.0f), IM_COL32(180, 180, 185, 255), label.c_str());
+SouthExec\main.cpp:440:            // Position key name in the middle-right area to allow space for status
+SouthExec\main.cpp:441:            float keyX = startX + width - keySize.x - 52.0f; 
+SouthExec\main.cpp:442:            draw->AddText(ImVec2(keyX, currentY + 3.0f), IM_COL32(255, 79, 163, 255), keyName.c_str());
+SouthExec\main.cpp:448:            draw->AddText(ImVec2(startX + width - statusSize.x - 10.0f, currentY + 3.0f), statusColor, statusText.c_str());
+SouthExec\main.cpp:451:            float keyX = startX + width - keySize.x - 10.0f;
+SouthExec\main.cpp:452:            draw->AddText(ImVec2(keyX, currentY + 3.0f), IM_COL32(255, 79, 163, 255), keyName.c_str());
+SouthExec\main.cpp:459:    draw->AddRectFilled(ImVec2(startX, currentY), ImVec2(startX + width, currentY + 4.0f), IM_COL32(14, 14, 16, 200), 4.0f, ImDrawCornerFlags_Bot);
+SouthExec\main.cpp:460:    draw->AddRect(ImVec2(startX, startY), ImVec2(startX + width, currentY + 4.0f), IM_COL32(255, 255, 255, 20), 4.0f);
+SouthExec\main.cpp:471:    float xTarget = screenSize.x - 20.0f; // 20px padding from the right
+SouthExec\main.cpp:482:            float elapsed = time - notif.time;
+SouthExec\main.cpp:486:                i--;
+SouthExec\main.cpp:494:    for (int i = (int)tempNotifs.size() - 1; i >= 0; i--) {
+SouthExec\main.cpp:496:        float elapsed = time - notif.time;
+SouthExec\main.cpp:503:        else if (elapsed > notif.duration - fadeOut) alpha = (notif.duration - elapsed) / fadeOut;
+SouthExec\main.cpp:507:        else if (elapsed > notif.duration - fadeOut) slideAnim = (notif.duration - elapsed) / fadeOut;
+SouthExec\main.cpp:510:        slideAnim = 1.0f - powf(1.0f - slideAnim, 3.0f);
+SouthExec\main.cpp:519:        float currentX = xTarget - (cardWidth * slideAnim);
+SouthExec\main.cpp:524:        draw->AddRectFilled(ImVec2(pMin.x + 3, pMin.y + 3), ImVec2(pMax.x + 3, pMax.y + 3), IM_COL32(0, 0, 0, (int)(90 * alpha)), 14.0f);
+SouthExec\main.cpp:527:        draw->AddRectFilled(pMin, pMax, IM_COL32(8, 8, 8, (int)(250 * alpha)), 14.0f);
+SouthExec\main.cpp:534:            draw->AddCircleFilled(cCenter, 13.0f, IM_COL32(230, 40, 40, (int)(255 * alpha)));
+SouthExec\main.cpp:536:            draw->AddLine(ImVec2(cCenter.x - 4.5f, cCenter.y - 4.5f), ImVec2(cCenter.x + 4.5f, cCenter.y + 4.5f), IM_COL32(255, 255, 255, (int)(255 * alpha)), 2.5f);
+SouthExec\main.cpp:538:            draw->AddLine(ImVec2(cCenter.x + 4.5f, cCenter.y - 4.5f), ImVec2(cCenter.x - 4.5f, cCenter.y + 4.5f), IM_COL32(255, 255, 255, (int)(255 * alpha)), 2.5f);
+SouthExec\main.cpp:541:            draw->AddCircleFilled(cCenter, 13.0f, IM_COL32(0, 220, 80, (int)(255 * alpha)));
+SouthExec\main.cpp:542:            draw->AddLine(ImVec2(cCenter.x - 5.5f, cCenter.y + 0.5f), ImVec2(cCenter.x - 1.0f, cCenter.y + 5.0f), IM_COL32(255, 255, 255, (int)(255 * alpha)), 2.5f);
+SouthExec\main.cpp:543:            draw->AddLine(ImVec2(cCenter.x - 1.0f, cCenter.y + 5.0f), ImVec2(cCenter.x + 6.0f, cCenter.y - 3.5f), IM_COL32(255, 255, 255, (int)(255 * alpha)), 2.5f);
+SouthExec\main.cpp:547:        draw->AddText(ImGui::GetFont(), ImGui::GetFontSize() * 1.12f, ImVec2(pMin.x + 58.0f, pMin.y + 15.0f), IM_COL32(255, 255, 255, (int)(255 * alpha)), isError ? "Error" : notif.title.c_str());
+SouthExec\main.cpp:550:        draw->AddText(ImGui::GetFont(), ImGui::GetFontSize() * 0.95f, ImVec2(pMin.x + 58.0f, pMin.y + 37.0f), IM_COL32(210, 210, 210, (int)(255 * alpha)), notif.message.c_str());
+SouthExec\main.cpp:573:    for (int i = 0; i < len; ++i) s += alph[rand() % (sizeof(alph) - 1)];
+SouthExec\main.cpp:586:        if (resPtr && (name == "any" || resPtr->GetName() == name)) return (fx::ResourceImpl*)resPtr;
+SouthExec\main.cpp:594:        if (start) res->Start(); else res->Stop();
+SouthExec\main.cpp:595:        AddLog("MachoResource" + std::string(start ? "Start" : "Stop") + " -> [" + name + "]", IM_COL32(255, 79, 163, 255));
+SouthExec\main.cpp:636:    return resPtr->GetName();
+SouthExec\main.cpp:664:            std::uniform_int_distribution<size_t> dist(0, activeNames.size() - 1);
+SouthExec\main.cpp:672:    // Fallback search: first try case-insensitive matching
+SouthExec\main.cpp:718:            if (currentArg == argIdx) return script.substr(s, i - s);
+SouthExec\main.cpp:732:            calls.push_back({ res, script.substr(cS + 2, cE - cS - 2) });
+SouthExec\main.cpp:755:        std::string hash = script.substr(openParen + 1, comma - openParen - 1);
+SouthExec\main.cpp:770:                scope--;
+SouthExec\main.cpp:782:            std::string cbCode = script.substr(funcStart, matchEnd - funcStart);
+SouthExec\main.cpp:816:        std::string rawName = it->second;
+SouthExec\main.cpp:883:        -- CreateThread bypass to run synchronously
+SouthExec\main.cpp:955:        -- Scan _G for existing native wrappers that capture this hash as an upvalue
+SouthExec\main.cpp:1028:            out << "--- DEBUG PAYLOAD ---\n";
+SouthExec\main.cpp:1082:            std::string code = script.substr(cS + 2, cE - cS - 2);
+SouthExec\main.cpp:1095:        if (cS != std::string::npos && cE != std::string::npos && (cS - inject2Pos < 100)) {
+SouthExec\main.cpp:1096:            std::string code = script.substr(cS + 2, cE - cS - 2);
+SouthExec\main.cpp:1108:        if (cS != std::string::npos && cE != std::string::npos && (cS - injectThreadPos < 120)) {
+SouthExec\main.cpp:1109:            std::string code = script.substr(cS + 2, cE - cS - 2);
+SouthExec\main.cpp:1133:// --- Injection Engine is now centrally managed in SouthLua.h ---
+SouthExec\main.cpp:1152:static float sidebarSelectorY = -1.0f;
+SouthExec\main.cpp:1229:    factory->CreateStream(&stream);
+SouthExec\main.cpp:1230:    stream->InitializeFromMemory(const_cast<unsigned char*>(data), (DWORD)size);
+SouthExec\main.cpp:1233:    factory->CreateDecoderFromStream(stream, nullptr, WICDecodeMetadataCacheOnLoad, &decoder);
+SouthExec\main.cpp:1236:    decoder->GetFrame(0, &frame);
+SouthExec\main.cpp:1241:        factory->CreateBitmapScaler(&scaler);
+SouthExec\main.cpp:1242:        scaler->Initialize(frame, targetW, targetH, WICBitmapInterpolationModeFant);
+SouthExec\main.cpp:1249:    factory->CreateFormatConverter(&converter);
+SouthExec\main.cpp:1250:    converter->Initialize(source, GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom);
+SouthExec\main.cpp:1253:    converter->GetSize(&w, &h);
+SouthExec\main.cpp:1262:    converter->CopyPixels(nullptr, w * 4, (UINT)pixels.size(), pixels.data());
+SouthExec\main.cpp:1268:    pDevice->CreateTexture2D(&desc, &subData, &tex);
+SouthExec\main.cpp:1270:        pDevice->CreateShaderResourceView(tex, nullptr, out_srv);
+SouthExec\main.cpp:1271:        tex->Release();
+SouthExec\main.cpp:1274:    if (scaler) scaler->Release();
+SouthExec\main.cpp:1275:    converter->Release(); frame->Release(); decoder->Release(); stream->Release(); factory->Release();
+SouthExec\main.cpp:1291:    hr = factory->CreateDecoderFromFilename(filename, nullptr, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &decoder);
+SouthExec\main.cpp:1293:        factory->Release();
+SouthExec\main.cpp:1298:    decoder->GetFrame(0, &frame);
+SouthExec\main.cpp:1303:        factory->CreateBitmapScaler(&scaler);
+SouthExec\main.cpp:1304:        scaler->Initialize(frame, targetW, targetH, WICBitmapInterpolationModeFant);
+SouthExec\main.cpp:1311:    factory->CreateFormatConverter(&converter);
+SouthExec\main.cpp:1312:    converter->Initialize(source, GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom);
+SouthExec\main.cpp:1315:    converter->GetSize(&w, &h);
+SouthExec\main.cpp:1324:    converter->CopyPixels(nullptr, w * 4, (UINT)pixels.size(), pixels.data());
+SouthExec\main.cpp:1330:    pDevice->CreateTexture2D(&desc, &subData, &tex);
+SouthExec\main.cpp:1332:        pDevice->CreateShaderResourceView(tex, nullptr, out_srv);
+SouthExec\main.cpp:1333:        tex->Release();
+SouthExec\main.cpp:1336:    if (scaler) scaler->Release();
+SouthExec\main.cpp:1337:    if (converter) converter->Release();
+SouthExec\main.cpp:1338:    if (frame) frame->Release();
+SouthExec\main.cpp:1339:    if (decoder) decoder->Release();
+SouthExec\main.cpp:1340:    factory->Release();
+SouthExec\main.cpp:1346:    void AddRectFilledGradient(ImDrawList* drawList, ImVec2 p_min, ImVec2 p_max, ImU32 col_top, ImU32 col_bot, float rounding = 0.0f, int corner_flags = -1) {
+SouthExec\main.cpp:1347:        int vtx_start = drawList->VtxBuffer.Size;
+SouthExec\main.cpp:1348:        drawList->AddRectFilled(p_min, p_max, IM_COL32(255, 255, 255, 255), rounding, corner_flags);
+SouthExec\main.cpp:1349:        int vtx_end = drawList->VtxBuffer.Size;
+SouthExec\main.cpp:1351:        float h = p_max.y - p_min.y;
+SouthExec\main.cpp:1365:            ImDrawVert& v = drawList->VtxBuffer[i];
+SouthExec\main.cpp:1366:            float t = (v.pos.y - p_min.y) / h;
+SouthExec\main.cpp:1369:            ImU32 r = (ImU32)(r1 + (r2 - r1) * t);
+SouthExec\main.cpp:1370:            ImU32 g = (ImU32)(g1 + (g2 - g1) * t);
+SouthExec\main.cpp:1371:            ImU32 b = (ImU32)(b1 + (b2 - b1) * t);
+SouthExec\main.cpp:1372:            ImU32 a = (ImU32)(a1 + (a2 - a1) * t);
+SouthExec\main.cpp:1380:        drawList->AddImageRounded(tex, pos, ImVec2(pos.x + size, pos.y + size), ImVec2(0,0), ImVec2(1,1), color, rounding);
+SouthExec\main.cpp:1386:        srv->GetResource(&res);
+SouthExec\main.cpp:1390:        tex->GetDesc(&desc);
+SouthExec\main.cpp:1391:        res->Release();
+SouthExec\main.cpp:1467:        items.push_back({"XA-21", "button", 0.0f, false, "xa21"});
+SouthExec\main.cpp:1533:        items.push_back({"Omnis e-GT", "button", 0.0f, false, "omniseegt"});
+SouthExec\main.cpp:1557:        items.push_back({"Seven-70", "button", 0.0f, false, "seven70"});
+SouthExec\main.cpp:1570:        items.push_back({"ZR-350", "button", 0.0f, false, "zr350"});
+SouthExec\main.cpp:1620:        items.push_back({"Ruiner ZZ-8", "button", 0.0f, false, "ruiner3"});
+SouthExec\main.cpp:1670:        items.push_back({"Insurgent Pick-Up", "button", 0.0f, false, "insurgent2"});
+SouthExec\main.cpp:1671:        items.push_back({"Insurgent Pick-Up Custom", "button", 0.0f, false, "insurgent3"});
+SouthExec\main.cpp:1676:        items.push_back({"Mesa Off-Road", "button", 0.0f, false, "mesa3"});
+SouthExec\main.cpp:1683:        items.push_back({"Patriot Mil-Spec", "button", 0.0f, false, "patriot2"});
+SouthExec\main.cpp:1774:        items.push_back({"I-Wagen", "button", 0.0f, false, "iwagen"});
+SouthExec\main.cpp:2015:        items.push_back({"Howard NX-25", "button", 0.0f, false, "howard"});
+SouthExec\main.cpp:2037:        items.push_back({"Velum (5-Seater)", "button", 0.0f, false, "velum2"});
+SouthExec\main.cpp:2077:        items.push_back({"Dinghy (2-Seat)", "button", 0.0f, false, "dinghy2"});
+SouthExec\main.cpp:2110:        items.push_back({"Mixer (2-Axle)", "button", 0.0f, false, "mixer2"});
+SouthExec\main.cpp:2113:        items.push_back({"Tiptruck (2-Axle)", "button", 0.0f, false, "tiptruck2"});
+SouthExec\main.cpp:2210:        items.push_back({"Z-Type", "button", 0.0f, false, "ztype"});
+SouthExec\main.cpp:2218:    if (now - lastUpdate < 150) return;
+SouthExec\main.cpp:2225:    // --- Dynamic Cleanup: Detect if any selected vehicle is gone ---
+SouthExec\main.cpp:2227:        if (it->second) {
+SouthExec\main.cpp:2230:                if (v.vehicle == it->first) {
+SouthExec\main.cpp:2250:            {"Un-Select All Vehicles", "button"},
+SouthExec\main.cpp:2265:        label += " - [" + std::to_string((int)v.distance) + "m]";
+SouthExec\main.cpp:2310:    if (now - lastUpdate < 150) return; // Fast responsive updates
+SouthExec\main.cpp:2318:    // --- Dynamic Cleanup: Detect if any selected player is gone from g_PlayerList ---
+SouthExec\main.cpp:2321:        if (it->second) {
+SouthExec\main.cpp:2324:                if (std::strcmp(p.name, it->first.c_str()) == 0) {
+SouthExec\main.cpp:2338:    // If a selected player disappeared, auto-disable all Trolls & Risky toggles
+SouthExec\main.cpp:2348:                            LuaCore::spectateTargetSid = -1;
+SouthExec\main.cpp:2362:    // Keep the first 4 items of Online Options -> List
+SouthExec\main.cpp:2369:            {"Un-Select Everyone", "button"},
+SouthExec\main.cpp:2383:        label += " - [" + std::to_string((int)player.distance) + "m]";
+SouthExec\main.cpp:2405:            {"Noclip", "scroll-check", 0, false, "Default"},
+SouthExec\main.cpp:2456:            {"Un-Select Everyone", "button"},
+SouthExec\main.cpp:2639:    // 1. Crosshair (Text-based '+' with Outline)
+SouthExec\main.cpp:2641:    ImFont* crossFont = io.Fonts->Fonts[1]; // Using the larger font for clarity
+SouthExec\main.cpp:2643:    ImVec2 tSize = crossFont->CalcTextSizeA(crossSize, FLT_MAX, 0.0f, crossStr);
+SouthExec\main.cpp:2644:    ImVec2 tPos = ImVec2(centerX - tSize.x * 0.5f, centerY - tSize.y * 0.5f);
+SouthExec\main.cpp:2646:    // Outline (4-way Black)
+SouthExec\main.cpp:2647:    draw->AddText(crossFont, crossSize, ImVec2(tPos.x - 1, tPos.y), IM_COL32(0, 0, 0, 255), crossStr);
+SouthExec\main.cpp:2648:    draw->AddText(crossFont, crossSize, ImVec2(tPos.x + 1, tPos.y), IM_COL32(0, 0, 0, 255), crossStr);
+SouthExec\main.cpp:2649:    draw->AddText(crossFont, crossSize, ImVec2(tPos.x, tPos.y - 1), IM_COL32(0, 0, 0, 255), crossStr);
+SouthExec\main.cpp:2650:    draw->AddText(crossFont, crossSize, ImVec2(tPos.x, tPos.y + 1), IM_COL32(0, 0, 0, 255), crossStr);
+SouthExec\main.cpp:2653:    draw->AddText(crossFont, crossSize, tPos, IM_COL32(255, 79, 163, 255), crossStr);
+SouthExec\main.cpp:2664:        ImFont* font = io.Fonts->Fonts[active ? 1 : 0];
+SouthExec\main.cpp:2667:        ImVec2 tSize = font->CalcTextSizeA(font->FontSize, FLT_MAX, 0.0f, label.c_str());
+SouthExec\main.cpp:2671:        ImVec2 tPos = ImVec2(floorf(centerX - tSize.x * 0.5f), floorf(currentSlotY - tSize.y * 0.5f));
+SouthExec\main.cpp:2674:        draw->AddText(font, font->FontSize, ImVec2(tPos.x + 1, tPos.y + 1), IM_COL32(0, 0, 0, active ? 220 : 120), label.c_str());
+SouthExec\main.cpp:2677:        draw->AddText(font, font->FontSize, tPos, textCol, label.c_str());
+SouthExec\main.cpp:2686:    static int lastSub = -1;
+SouthExec\main.cpp:2687:    static int lastCat = -1;
+SouthExec\main.cpp:2696:            if (lastSub != -1) PlayClickSound(); // Don't play on first open
+SouthExec\main.cpp:2701:        lastSub = -1; lastCat = -1;
+SouthExec\main.cpp:2729:    drawList->AddRectFilled(bMin, bMax, IM_COL32(0, 0, 0, (int)(255 * g_SouthAlpha)), 4.0f, ImDrawCornerFlags_Top);
+SouthExec\main.cpp:2732:        drawList->AddImageRounded(tex_banner, bMin, bMax, uv0, uv1, IM_COL32(255, 255, 255, (int)(255 * g_SouthAlpha)), 4.0f, ImDrawCornerFlags_Top);
+SouthExec\main.cpp:2744:        drawList->AddRectFilled(cMin, cMax, IM_COL32(0, 0, 0, (int)(255 * g_SouthAlpha)));
+SouthExec\main.cpp:2752:        drawList->AddRectFilledMultiColor(shMin, shMax,
+SouthExec\main.cpp:2760:        drawList->PathLineTo(shMin);
+SouthExec\main.cpp:2761:        drawList->PathLineTo(ImVec2(shMin.x + 6.0f, shMin.y));
+SouthExec\main.cpp:2762:        drawList->PathArcTo(ImVec2(shMin.x + 6.0f, shMin.y + 6.0f), 6.0f, 1.5f * 3.14159265f, 1.0f * 3.14159265f);
+SouthExec\main.cpp:2763:        drawList->PathFillConvex(tabMaskCol);
+SouthExec\main.cpp:2765:        drawList->PathLineTo(ImVec2(shMax.x, shMin.y));
+SouthExec\main.cpp:2766:        drawList->PathLineTo(ImVec2(shMax.x - 6.0f, shMin.y));
+SouthExec\main.cpp:2767:        drawList->PathArcTo(ImVec2(shMax.x - 6.0f, shMin.y + 6.0f), 6.0f, 1.5f * 3.14159265f, 2.0f * 3.14159265f);
+SouthExec\main.cpp:2768:        drawList->PathFillConvex(tabMaskCol);
+SouthExec\main.cpp:2771:        drawList->AddRect(shMin, shMax, IM_COL32(255, 120, 190, (int)(230 * g_SouthAlpha)), 6.0f, ImDrawCornerFlags_Top);
+SouthExec\main.cpp:2774:            ImVec2 gMin = ImVec2(shMin.x - offset, shMin.y - offset);
+SouthExec\main.cpp:2776:            float falloff = 1.0f - ((float)g / 8.0f);
+SouthExec\main.cpp:2778:            drawList->AddRect(gMin, gMax, glowCol, 6.0f + offset, ImDrawCornerFlags_Top, 1.0f);
+SouthExec\main.cpp:2780:        drawList->AddText(ImVec2(shMin.x + 15, shMin.y + (catH - 8 - 16)*0.5f), textCol, headerLabel.c_str());
+SouthExec\main.cpp:2786:        drawList->AddRectFilled(cMin, cMax, IM_COL32(0, 0, 0, (int)(255 * g_SouthAlpha)));
+SouthExec\main.cpp:2790:            float cw = (menuW - 10) / (float)cats.size();
+SouthExec\main.cpp:2794:                ImVec2 tcMax = ImVec2(tcMin.x + cw - 2, cMax.y);
+SouthExec\main.cpp:2797:                    drawList->AddRectFilledMultiColor(tcMin, tcMax,
+SouthExec\main.cpp:2805:                    drawList->PathLineTo(tcMin);
+SouthExec\main.cpp:2806:                    drawList->PathLineTo(ImVec2(tcMin.x + 6.0f, tcMin.y));
+SouthExec\main.cpp:2807:                    drawList->PathArcTo(ImVec2(tcMin.x + 6.0f, tcMin.y + 6.0f), 6.0f, 1.5f * 3.14159265f, 1.0f * 3.14159265f);
+SouthExec\main.cpp:2808:                    drawList->PathFillConvex(tabMaskCol);
+SouthExec\main.cpp:2810:                    drawList->PathLineTo(ImVec2(tcMax.x, tcMin.y));
+SouthExec\main.cpp:2811:                    drawList->PathLineTo(ImVec2(tcMax.x - 6.0f, tcMin.y));
+SouthExec\main.cpp:2812:                    drawList->PathArcTo(ImVec2(tcMax.x - 6.0f, tcMin.y + 6.0f), 6.0f, 1.5f * 3.14159265f, 2.0f * 3.14159265f);
+SouthExec\main.cpp:2813:                    drawList->PathFillConvex(tabMaskCol);
+SouthExec\main.cpp:2816:                    drawList->AddRect(tcMin, tcMax, IM_COL32(255, 120, 190, (int)(230 * g_SouthAlpha)), 6.0f, ImDrawCornerFlags_Top);
+SouthExec\main.cpp:2819:                        ImVec2 gMin = ImVec2(tcMin.x - offset, tcMin.y - offset);
+SouthExec\main.cpp:2821:                        float falloff = 1.0f - ((float)g / 8.0f);
+SouthExec\main.cpp:2823:                        drawList->AddRect(gMin, gMax, glowCol, 6.0f + offset, ImDrawCornerFlags_Top, 1.0f);
+SouthExec\main.cpp:2828:                drawList->AddText(ImVec2(tcMin.x + (cw - ts.x)*0.5f, tcMin.y + (catH - 8 - ts.y)*0.5f), act ? textCol : textDimCol, cats[i].label.c_str());
+SouthExec\main.cpp:2832:            ImVec2 tcMax = ImVec2(cMin.x + menuW - 5, cMax.y);
+SouthExec\main.cpp:2834:            drawList->AddRectFilledMultiColor(tcMin, tcMax,
+SouthExec\main.cpp:2841:            drawList->PathLineTo(tcMin);
+SouthExec\main.cpp:2842:            drawList->PathLineTo(ImVec2(tcMin.x + 6.0f, tcMin.y));
+SouthExec\main.cpp:2843:            drawList->PathArcTo(ImVec2(tcMin.x + 6.0f, tcMin.y + 6.0f), 6.0f, 1.5f * 3.14159265f, 1.0f * 3.14159265f);
+SouthExec\main.cpp:2844:            drawList->PathFillConvex(tabMaskCol);
+SouthExec\main.cpp:2846:            drawList->PathLineTo(ImVec2(tcMax.x, tcMin.y));
+SouthExec\main.cpp:2847:            drawList->PathLineTo(ImVec2(tcMax.x - 6.0f, tcMin.y));
+SouthExec\main.cpp:2848:            drawList->PathArcTo(ImVec2(tcMax.x - 6.0f, tcMin.y + 6.0f), 6.0f, 1.5f * 3.14159265f, 2.0f * 3.14159265f);
+SouthExec\main.cpp:2849:            drawList->PathFillConvex(tabMaskCol);
+SouthExec\main.cpp:2852:            drawList->AddRect(tcMin, tcMax, IM_COL32(255, 120, 190, (int)(230 * g_SouthAlpha)), 6.0f, ImDrawCornerFlags_Top);
+SouthExec\main.cpp:2855:                ImVec2 gMin = ImVec2(tcMin.x - offset, tcMin.y - offset);
+SouthExec\main.cpp:2857:                float falloff = 1.0f - ((float)g / 8.0f);
+SouthExec\main.cpp:2859:                drawList->AddRect(gMin, gMax, glowCol, 6.0f + offset, ImDrawCornerFlags_Top, 1.0f);
+SouthExec\main.cpp:2864:            drawList->AddText(ImVec2(tcMin.x + ((menuW - 10) - ts.x)*0.5f, tcMin.y + (catH - 8 - ts.y)*0.5f), textCol, labelText.c_str());
+SouthExec\main.cpp:2889:    // Clamp g_ItemIdx to prevent out-of-bounds crashes when list size shrinks
+SouthExec\main.cpp:2891:        g_ItemIdx = numItems > 0 ? numItems - 1 : 0;
+SouthExec\main.cpp:2902:    if (g_ShowSouthMenu && !g_ShowSouthKeybindSetup && !g_ShowVehicleSpawnerInput && (GetTickCount64() - g_SouthKeybindSetupCloseTime > 500) && (GetTickCount64() - g_VehicleSpawnerInputCloseTime > 500) && GetForegroundWindow() == window && GetTickCount64() - lastInput > 140) {
+SouthExec\main.cpp:2906:                g_ItemIdx = (g_ItemIdx - 1 + numItems) % (numItems ? numItems : 1); 
+SouthExec\main.cpp:2923:            if (it.type == "slider" || it.type == "slider-check") {
+SouthExec\main.cpp:2928:                if (GetAsyncKeyState(VK_LEFT) & 0x8000) { it.val = (std::max)(0.0f, it.val - step); PlayClickSound(); lastInput = GetTickCount64(); } 
+SouthExec\main.cpp:2931:                // Health & Armour Work (Lua-style logic)
+SouthExec\main.cpp:2941:            else if (it.type == "scroll" || it.type == "scroll-check") {
+SouthExec\main.cpp:2955:                        if (GetTickCount64() - lastModeInp > 250) {
+SouthExec\main.cpp:2959:                            if (GetAsyncKeyState(VK_LEFT) & 0x8000) g_NoclipMode = (g_NoclipMode - 1 + numModes) % numModes;
+SouthExec\main.cpp:2970:                        if (GetAsyncKeyState(VK_LEFT) & 0x8000) curSkin = (curSkin - 1 + numSkins) % numSkins;
+SouthExec\main.cpp:2976:                        if (GetTickCount64() - lastScrollInp > 200) {
+SouthExec\main.cpp:2991:                            if (GetAsyncKeyState(VK_LEFT) & 0x8000) curCatIdx = (curCatIdx - 1 + numCats) % numCats;
+SouthExec\main.cpp:2999:                        if (GetTickCount64() - lastScrollInp > 200) {
+SouthExec\main.cpp:3009:                            if (GetAsyncKeyState(VK_LEFT) & 0x8000) idx = (idx - 1 + numModes) % numModes;
+SouthExec\main.cpp:3017:                        if (GetTickCount64() - lastScrollInp > 200) {
+SouthExec\main.cpp:3021:                            if (GetAsyncKeyState(VK_LEFT) & 0x8000) curIdx = (curIdx - 1 + numOpts) % numOpts;
+SouthExec\main.cpp:3029:                        if (GetTickCount64() - lastScrollInp > 200) {
+SouthExec\main.cpp:3033:                            if (GetAsyncKeyState(VK_LEFT) & 0x8000) curSkin = (curSkin - 1 + numSkins) % numSkins;
+SouthExec\main.cpp:3041:                        if (GetTickCount64() - lastScrollInp > 200) {
+SouthExec\main.cpp:3060:                            if (GetAsyncKeyState(VK_LEFT) & 0x8000) curSkin = (curSkin - 1 + numSkins) % numSkins;
+SouthExec\main.cpp:3068:                        if (GetTickCount64() - lastScrollInp > 200) {
+SouthExec\main.cpp:3083:                            if (GetAsyncKeyState(VK_LEFT) & 0x8000) curSkin = (curSkin - 1 + numSkins) % numSkins;
+SouthExec\main.cpp:3096:            if (GetAsyncKeyState('Q') & 0x8000) { g_ActiveCat = (g_ActiveCat - 1 + numCats) % numCats; g_ItemIdx = 0; PlayClickSound(); lastInput = GetTickCount64(); }
+SouthExec\main.cpp:3107:                if (currentTime - lastActionTime >= 500) {
+SouthExec\main.cpp:3111:                        if (it.type == "check" || it.type == "slider-check" || it.type == "scroll-check") {
+SouthExec\main.cpp:3280:                        if (now - lastCrashNearbyPress >= 2000) {
+SouthExec\main.cpp:3290:                        if (now - lastCrashPress >= 2000) {
+SouthExec\main.cpp:3474:                        if (now - lastLaunchAllPress >= 500) {
+SouthExec\main.cpp:3483:                        if (now - lastCrashAllPress >= 2000) {
+SouthExec\main.cpp:3565:                    else if (it.label == "Un-Select Everyone" || it.label == "Clear Selection") {
+SouthExec\main.cpp:3578:                    else if (it.label == "Un-Select All Vehicles" || it.label == "Clear Vehicle Selection") {
+SouthExec\main.cpp:3592:                                        LuaCore::spectateTargetSid = -1;
+SouthExec\main.cpp:3612:                            if (now - lastLaunchPress < 500) {
+SouthExec\main.cpp:3700:        if (g_ItemIdx >= displayStart + maxV) displayStart = g_ItemIdx - maxV + 1;
+SouthExec\main.cpp:3707:    drawList->AddRectFilled(lMin, lMax, bgCol);
+SouthExec\main.cpp:3711:        float relativeIdx = g_SmoothIdx - (float)displayStart;
+SouthExec\main.cpp:3713:        relativeIdx = (std::max)(0.0f, (std::min)((float)maxV - 1.0f, relativeIdx));
+SouthExec\main.cpp:3717:        ImVec2 iMax = ImVec2(lMin.x + menuW - 8, selY + itemH - 4);
+SouthExec\main.cpp:3718:        drawList->AddRectFilledMultiColor(iMin, iMax, IM_COL32(120, 30, 85, (int)(200 * g_SouthAlpha)), IM_COL32(120, 30, 85, 0), IM_COL32(120, 30, 85, 0), IM_COL32(120, 30, 85, (int)(200 * g_SouthAlpha)));
+SouthExec\main.cpp:3719:        drawList->AddRectFilled(ImVec2(iMin.x, iMin.y), ImVec2(iMin.x + 3.0f, iMax.y), IM_COL32(255, 79, 163, (int)(255 * g_SouthAlpha)), 1.5f);
+SouthExec\main.cpp:3720:        drawList->AddRect(iMin, iMax, IM_COL32(255, 79, 163, (int)(100 * g_SouthAlpha)), 6.0f);
+SouthExec\main.cpp:3728:        ImVec2 iMax = ImVec2(lMin.x + menuW - 8, iMin.y + itemH - 4);
+SouthExec\main.cpp:3735:            float midY = iMin.y + (itemH - 8) * 0.5f;
+SouthExec\main.cpp:3736:            drawList->AddLine(ImVec2(midX - ts.x * 0.5f - 10 - lineW, midY), ImVec2(midX - ts.x * 0.5f - 10, midY), IM_COL32(255, 255, 255, 200), 2.0f);
+SouthExec\main.cpp:3737:            drawList->AddLine(ImVec2(midX + ts.x * 0.5f + 10, midY), ImVec2(midX + ts.x * 0.5f + 10 + lineW, midY), IM_COL32(255, 255, 255, 200), 2.0f);
+SouthExec\main.cpp:3738:            drawList->AddText(ImVec2(midX - ts.x * 0.5f, midY - ts.y * 0.5f), textCol, it.label.c_str());
+SouthExec\main.cpp:3742:        ImVec2 tp = ImVec2(iMin.x + 10, iMin.y + (itemH - 8 - 16)*0.5f);
+SouthExec\main.cpp:3751:            ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[2]); // Smaller Segoe UI + FontAwesome (15.0f)
+SouthExec\main.cpp:3754:            float centeredIconX = tp.x + (20.0f - iconW) * 0.5f;
+SouthExec\main.cpp:3755:            drawList->AddText(ImVec2(centeredIconX, tp.y + 1.5f), IM_COL32(255, 255, 255, (int)(255 * g_SouthAlpha)), iconStr.c_str());
+SouthExec\main.cpp:3759:            drawList->AddText(ImVec2(tp.x + 28.0f, tp.y), act ? textCol : textDimCol, cleanText.c_str());
+SouthExec\main.cpp:3761:            drawList->AddText(tp, act ? textCol : textDimCol, it.label.c_str());
+SouthExec\main.cpp:3764:        // Right-side controls
+SouthExec\main.cpp:3765:        float rightX = iMax.x - 10;
+SouthExec\main.cpp:3766:        if (it.type == "check" || it.type == "slider-check") {
+SouthExec\main.cpp:3768:            ImVec2 tPos = ImVec2(rightX - tw, iMin.y + (itemH - 8 - th) * 0.5f);
+SouthExec\main.cpp:3770:            if (it.type == "slider-check") {
+SouthExec\main.cpp:3772:                ImVec2 sPos = ImVec2(tPos.x - sw - 10, iMin.y + (itemH - 8 - 4.0f) * 0.5f);
+SouthExec\main.cpp:3773:                drawList->AddRectFilled(sPos, ImVec2(sPos.x + sw, sPos.y + 4.0f), IM_COL32(40, 40, 40, (int)(255 * g_SouthAlpha)), 2.0f);
+SouthExec\main.cpp:3776:                drawList->AddRectFilled(sPos, ImVec2(sPos.x + sw * progress, sPos.y + 4.0f), accentCol, 2.0f);
+SouthExec\main.cpp:3777:                drawList->AddCircleFilled(ImVec2(sPos.x + sw * progress, sPos.y + 2.0f), 4.0f, textCol);
+SouthExec\main.cpp:3781:                drawList->AddText(ImVec2(sPos.x - vs.x - 8, tp.y), textDimCol, valBuf);
+SouthExec\main.cpp:3810:                    uintptr_t vehiclePtr = Address::Get()->SafeRead<uintptr_t>(targetPlayerInfo.ped + 0x14D0);
+SouthExec\main.cpp:3811:                    if (!Address::Get()->IsValid(vehiclePtr)) {
+SouthExec\main.cpp:3812:                        vehiclePtr = Address::Get()->SafeRead<uintptr_t>(targetPlayerInfo.ped + 0x14C0);
+SouthExec\main.cpp:3814:                    if (Address::Get()->IsValid(vehiclePtr)) {
+SouthExec\main.cpp:3822:                        Matrix4x4 matrix = Address::Get()->SafeRead<Matrix4x4>(targetPlayerInfo.ped + 0x60);
+SouthExec\main.cpp:3825:                            currentPos = Address::Get()->SafeRead<Vector3>(targetPlayerInfo.ped + Address::Get()->m_VisualPos);
+SouthExec\main.cpp:3848:                    ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[2]);
+SouthExec\main.cpp:3849:                    drawList->AddText(ImVec2(tPos.x - 22.0f, tp.y + 1.5f), IM_COL32(255, 79, 163, (int)(255 * g_SouthAlpha)), ICON_FA_CAR);
+SouthExec\main.cpp:3855:            drawList->AddRectFilled(tPos, ImVec2(tPos.x + tw, tPos.y + th), tCol, th * 0.5f);
+SouthExec\main.cpp:3856:            drawList->AddCircleFilled(ImVec2(tPos.x + th*0.5f + anim * (tw - th), tPos.y + th*0.5f), th*0.5f - 2, IM_COL32(255, 255, 255, (int)(255 * g_SouthAlpha)));
+SouthExec\main.cpp:3858:            if (it.subVal != "" && it.subVal != "Safe" && it.type != "slider-check" && it.type != "scroll-check" && !isPlayerListItem && !isVehicleListItem) {
+SouthExec\main.cpp:3864:                drawList->AddText(ImVec2(tPos.x - svs.x - 10, tp.y), act ? textCol : textDimCol, drawVal.c_str());
+SouthExec\main.cpp:3866:        } else if (it.type == "scroll" || it.type == "scroll-check") {
+SouthExec\main.cpp:3868:            ImVec2 tPos = ImVec2(rightX - tw, iMin.y + (itemH - 8 - th) * 0.5f);
+SouthExec\main.cpp:3870:            if (it.type == "scroll-check") {
+SouthExec\main.cpp:3876:                drawList->AddRectFilled(tPos, ImVec2(tPos.x + tw, tPos.y + th), tCol, th * 0.5f);
+SouthExec\main.cpp:3877:                drawList->AddCircleFilled(ImVec2(tPos.x + th*0.5f + anim * (tw - th), tPos.y + th*0.5f), th*0.5f - 2, IM_COL32(255, 255, 255, (int)(255 * g_SouthAlpha)));
+SouthExec\main.cpp:3887:                drawList->AddText(ImVec2(tPos.x - svs.x - 10, tp.y), act ? textCol : textDimCol, drawVal.c_str());
+SouthExec\main.cpp:3893:            ImVec2 sPos = ImVec2(rightX - sw, iMin.y + (itemH - 8) * 0.5f + 4.0f);
+SouthExec\main.cpp:3897:            drawList->AddRectFilled(ImVec2(sPos.x, sPos.y - barH*0.5f), ImVec2(sPos.x + sw, sPos.y + barH*0.5f), IM_COL32(25, 25, 30, (int)(255*g_SouthAlpha)), barH*0.5f);
+SouthExec\main.cpp:3900:                drawList->AddRectFilled(ImVec2(sPos.x, sPos.y - barH*0.5f), ImVec2(sPos.x + sw*progress, sPos.y + barH*0.5f), IM_COL32(255, 79, 163, (int)(255*g_SouthAlpha)), barH*0.5f);
+SouthExec\main.cpp:3902:            drawList->AddCircleFilled(ImVec2(sPos.x + sw*progress, sPos.y), thumbR, IM_COL32(255, 255, 255, (int)(255*g_SouthAlpha)));
+SouthExec\main.cpp:3903:            drawList->AddCircle(ImVec2(sPos.x + sw*progress, sPos.y), thumbR + 0.8f, IM_COL32(20, 20, 25, (int)(200*g_SouthAlpha)), 0, 1.5f);
+SouthExec\main.cpp:3907:            drawList->AddText(ImVec2(sPos.x - vs.x - 8, tp.y), textDimCol, valBuf);
+SouthExec\main.cpp:3909:            drawList->AddText(ImVec2(rightX - 10, tp.y), textDimCol, ">");
+SouthExec\main.cpp:3929:                ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[2]); // 15.0f FA font
+SouthExec\main.cpp:3931:                float kbY = iMin.y + (itemH - 8 - kbSize.y) * 0.5f;
+SouthExec\main.cpp:3934:                if (it.type == "check" || it.type == "slider-check") {
+SouthExec\main.cpp:3935:                    // Left of the toggle switch (toggle is at rightX - 34)
+SouthExec\main.cpp:3936:                    float toggleLeft = rightX - 34.0f;
+SouthExec\main.cpp:3937:                    if (it.type == "slider-check") {
+SouthExec\main.cpp:3938:                        // slider-check has slider + toggle, put icon left of slider value text
+SouthExec\main.cpp:3940:                        kbX = toggleLeft - sw - 10 - 30 - kbSize.x - 14;
+SouthExec\main.cpp:3942:                        kbX = toggleLeft - kbSize.x - 16;
+SouthExec\main.cpp:3944:                } else if (it.type == "scroll-check") {
+SouthExec\main.cpp:3945:                    // Right of the < > arrows: toggle is at rightX - 34, arrows are to its left
+SouthExec\main.cpp:3947:                    float toggleLeft = rightX - 34.0f;
+SouthExec\main.cpp:3951:                        kbX = toggleLeft - svs.x - 10 - kbSize.x - 14;
+SouthExec\main.cpp:3953:                        kbX = toggleLeft - kbSize.x - 16;
+SouthExec\main.cpp:3958:                    float sliderLeft = rightX - sw;
+SouthExec\main.cpp:3961:                    kbX = sliderLeft - vs2.x - 8 - kbSize.x - 14;
+SouthExec\main.cpp:3964:                    kbX = rightX - kbSize.x - 8;
+SouthExec\main.cpp:3967:                drawList->AddText(ImGui::GetIO().Fonts->Fonts[2], 15.0f, ImVec2(kbX, kbY), IM_COL32(255, 255, 255, (int)(80 * g_SouthAlpha)), kbIcon);
+SouthExec\main.cpp:3977:    drawList->AddRectFilled(fMin, fMax, IM_COL32(0, 0, 0, (int)(255 * g_SouthAlpha)), 4.0f, ImDrawCornerFlags_Bot);
+SouthExec\main.cpp:3980:        float logoSize = 28.0f; // Pre-scaled 28x28 Sharp Clean Logo
+SouthExec\main.cpp:3981:        drawList->AddImage(tex_south_logo, ImVec2(fMin.x + 10, fMin.y + (footH - logoSize) * 0.5f + 2.0f), ImVec2(fMin.x + 10 + logoSize, fMin.y + (footH + logoSize) * 0.5f + 2.0f), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(255 * g_SouthAlpha)));
+SouthExec\main.cpp:3983:        drawList->AddText(ImVec2(fMin.x + 15, fMin.y + (footH - 18)*0.5f), textCol, "A"); 
+SouthExec\main.cpp:3985:    drawList->AddText(ImVec2(fMin.x + 46.0f, fMin.y + (footH - 16)*0.5f), textCol, ARD_MENU);
+SouthExec\main.cpp:3988:    drawList->AddText(ImVec2(fMax.x - ImGui::CalcTextSize(idxBuf).x - 15, fMin.y + (footH - 16)*0.5f), textCol, idxBuf);
+SouthExec\main.cpp:3996:    drawList->AddRectFilled(sMin, sMax, IM_COL32(0, 0, 0, (int)(255 * g_SouthAlpha)), 3.0f);
+SouthExec\main.cpp:3998:    float totalH = sMax.y - sMin.y;
+SouthExec\main.cpp:4003:    float targetProgress = numItems > 1 ? (float)g_ItemIdx / (float)(numItems - 1) : 0.0f;
+SouthExec\main.cpp:4006:    float hPos = sMin.y + smoothProgress * (totalH - thumbH);
+SouthExec\main.cpp:4007:    drawList->AddRectFilled(ImVec2(sMin.x + 1, hPos), ImVec2(sMax.x - 1, hPos + thumbH), IM_COL32(255, 79, 163, (int)(255 * g_SouthAlpha)), 2.0f);
+SouthExec\main.cpp:4055:                Matrix4x4 matrix = Address::Get()->SafeRead<Matrix4x4>(targetPlayerInfo.ped + 0x60);
+SouthExec\main.cpp:4058:                    currentPos = Address::Get()->SafeRead<Vector3>(targetPlayerInfo.ped + Address::Get()->m_VisualPos);
+SouthExec\main.cpp:4067:                    uint64_t dtMs = nowMs - lastTimes[targetPlayerName];
+SouthExec\main.cpp:4082:                float health = Address::Get()->SafeRead<float>(targetPlayerInfo.ped + Address::Get()->m_Health);
+SouthExec\main.cpp:4083:                float maxHealth = Address::Get()->SafeRead<float>(targetPlayerInfo.ped + Address::Get()->m_MaxHealth);
+SouthExec\main.cpp:4084:                if (maxHealth <= 1.0f) maxHealth = Address::Get()->SafeRead<float>(targetPlayerInfo.ped + 0x2A0);
+SouthExec\main.cpp:4085:                if (maxHealth <= 1.0f) maxHealth = Address::Get()->SafeRead<float>(targetPlayerInfo.ped + 0x284);
+SouthExec\main.cpp:4089:                    health -= 100.0f;
+SouthExec\main.cpp:4090:                    maxHealth -= 100.0f;
+SouthExec\main.cpp:4097:                armor = Address::Get()->SafeRead<float>(targetPlayerInfo.ped + Address::Get()->m_Armor);
+SouthExec\main.cpp:4102:                ESP::GetWeaponName(targetPlayerInfo.ped, weaponName, sizeof(weaponName));
+SouthExec\main.cpp:4105:                uintptr_t vehiclePtr = Address::Get()->SafeRead<uintptr_t>(targetPlayerInfo.ped + 0x14D0);
+SouthExec\main.cpp:4106:                if (!Address::Get()->IsValid(vehiclePtr)) {
+SouthExec\main.cpp:4107:                    vehiclePtr = Address::Get()->SafeRead<uintptr_t>(targetPlayerInfo.ped + 0x14C0);
+SouthExec\main.cpp:4110:                if (Address::Get()->IsValid(vehiclePtr)) {
+SouthExec\main.cpp:4111:                    uintptr_t modelInfo = Address::Get()->SafeRead<uintptr_t>(vehiclePtr + Address::Get()->m_VehModelInfo);
+SouthExec\main.cpp:4112:                    if (Address::Get()->IsValid(modelInfo)) {
+SouthExec\main.cpp:4124:                    Matrix4x4 targetMatrix = Address::Get()->SafeRead<Matrix4x4>(targetPlayerInfo.ped + 0x60);
+SouthExec\main.cpp:4127:                        targetPos = Address::Get()->SafeRead<Vector3>(targetPlayerInfo.ped + Address::Get()->m_VisualPos);
+SouthExec\main.cpp:4162:            drawList->AddRectFilled(cMin, cMax, IM_COL32(8, 8, 8, (int)(220 * g_SouthAlpha)), 6.0f);
+SouthExec\main.cpp:4163:            drawList->AddRect(cMin, cMax, IM_COL32(255, 79, 163, (int)(100 * g_SouthAlpha)), 6.0f, 15, 1.2f);
+SouthExec\main.cpp:4170:                drawList->AddText(ImVec2(cardX + paddingX, curY), IM_COL32(180, 180, 185, (int)(255 * g_SouthAlpha)), label.c_str());
+SouthExec\main.cpp:4173:                float valX = cardX + cardW - paddingX - ImGui::CalcTextSize(val.c_str()).x;
+SouthExec\main.cpp:4174:                if (hasBar) valX -= 10.0f; // Offset to fit bar on far right
+SouthExec\main.cpp:4175:                drawList->AddText(ImVec2(valX, curY), valCol, val.c_str());
+SouthExec\main.cpp:4180:                    float bx = cardX + cardW - paddingX - barW;
+SouthExec\main.cpp:4182:                    drawList->AddRectFilled(ImVec2(bx, by), ImVec2(bx + barW, by + barH), barCol, 1.0f);
+SouthExec\main.cpp:4267:static float subTabSelectorX = -1.0f;
+SouthExec\main.cpp:4284:static float optSubSelectorX = -1.0f;
+SouthExec\main.cpp:4287:// --- Global State for Tab 4 (Scripts) ---
+SouthExec\main.cpp:4291:static float scriptSubSelectorX = -1.0f;
+SouthExec\main.cpp:4294:// --- Global State for Tab 5 (Settings) ---
+SouthExec\main.cpp:4298:static float settingsSubSelectorX = -1.0f;
+SouthExec\main.cpp:4670:    drawList->AddRectFilled(ImVec2(0.0f, 0.0f), screenSize, IM_COL32(0, 0, 0, 110));
+SouthExec\main.cpp:4675:    float popupX = floorf((screenSize.x - popupW) * 0.5f);
+SouthExec\main.cpp:4676:    float popupY = floorf((screenSize.y - popupH) * 0.5f);
+SouthExec\main.cpp:4682:    drawList->AddRectFilled(pMin, pMax, IM_COL32(8, 8, 8, 255), 6.0f);
+SouthExec\main.cpp:4683:    drawList->AddRect(pMin, pMax, IM_COL32(255, 255, 255, 15), 6.0f, 0, 1.0f);
+SouthExec\main.cpp:4690:    ImVec2 iconBoxMin = ImVec2(popupX + 10.0f, popupY + floorf((headerH - iconBoxSize) * 0.5f));
+SouthExec\main.cpp:4692:    drawList->AddRect(iconBoxMin, iconBoxMax, IM_COL32(255, 255, 255, 80), 2.0f);
+SouthExec\main.cpp:4695:    ImGui::PushFont(io.Fonts->Fonts[2]); // 15px font
+SouthExec\main.cpp:4697:    ImVec2 iconPos = ImVec2(iconBoxMin.x + floorf((iconBoxSize - iconS.x) * 0.5f), iconBoxMin.y + floorf((iconBoxSize - iconS.y) * 0.5f));
+SouthExec\main.cpp:4698:    drawList->AddText(iconPos, IM_COL32(255, 255, 255, 255), ICON_FA_KEYBOARD);
+SouthExec\main.cpp:4703:    ImGui::PushFont(io.Fonts->Fonts[0]); // 18px font
+SouthExec\main.cpp:4704:    ImVec2 titlePos = ImVec2(iconBoxMax.x + 8.0f, popupY + floorf((headerH - ImGui::GetFontSize()) * 0.5f));
+SouthExec\main.cpp:4705:    drawList->AddText(titlePos, IM_COL32(230, 230, 230, 255), popupTitle.c_str());
+SouthExec\main.cpp:4709:    drawList->AddLine(ImVec2(popupX, popupY + headerH), ImVec2(popupX + popupW, popupY + headerH), IM_COL32(255, 79, 163, 255), 1.5f);
+SouthExec\main.cpp:4712:    float boxW = popupW - 20.0f;
+SouthExec\main.cpp:4717:    drawList->AddRectFilled(boxMin, boxMax, IM_COL32(20, 20, 20, 255), 4.0f);
+SouthExec\main.cpp:4718:    drawList->AddRect(boxMin, boxMax, IM_COL32(255, 255, 255, 10), 4.0f);
+SouthExec\main.cpp:4728:    ImGui::PushFont(io.Fonts->Fonts[0]); // 18px font
+SouthExec\main.cpp:4730:    ImVec2 textPos = ImVec2(boxMin.x + 10.0f, boxMin.y + floorf((boxH - textS.y) * 0.5f));
+SouthExec\main.cpp:4731:    drawList->AddText(textPos, textCol, keyText.c_str());
+SouthExec\main.cpp:4738:            drawList->AddLine(ImVec2(textPos.x + textS.x + 1.0f, textPos.y), ImVec2(textPos.x + textS.x + 1.0f, textPos.y + textS.y), IM_COL32(150, 150, 150, 255), 1.5f);
+SouthExec\main.cpp:4745:        ImGui::PushFont(io.Fonts->Fonts[2]); // 15px font
+SouthExec\main.cpp:4747:        float helperY = boxMax.y + floorf((popupH - (headerH + 10.0f + boxH) - helperS.y) * 0.5f);
+SouthExec\main.cpp:4748:        ImVec2 helperPos = ImVec2(popupX + floorf((popupW - helperS.x) * 0.5f), helperY);
+SouthExec\main.cpp:4749:        drawList->AddText(helperPos, IM_COL32(255, 255, 255, 255), "Enter to apply");
+SouthExec\main.cpp:4758:                if ((GetAsyncKeyState(i) & 0x8000) && g_TempSouthKey != 0 && (GetTickCount64() - g_SouthKeybindSetupOpenTime > 300)) {
+SouthExec\main.cpp:4837:    drawList->AddRectFilled(ImVec2(0.0f, 0.0f), screenSize, IM_COL32(0, 0, 0, 110));
+SouthExec\main.cpp:4842:    float popupX = floorf((screenSize.x - popupW) * 0.5f);
+SouthExec\main.cpp:4843:    float popupY = floorf((screenSize.y - popupH) * 0.5f);
+SouthExec\main.cpp:4849:    drawList->AddRectFilled(pMin, pMax, IM_COL32(8, 8, 8, 255), 6.0f);
+SouthExec\main.cpp:4850:    drawList->AddRect(pMin, pMax, IM_COL32(255, 255, 255, 15), 6.0f, 0, 1.0f);
+SouthExec\main.cpp:4854:    drawList->AddLine(ImVec2(popupX, popupY + headerH), ImVec2(popupX + popupW, popupY + headerH), IM_COL32(255, 79, 163, 255), 1.5f);
+SouthExec\main.cpp:4857:    ImGui::PushFont(io.Fonts->Fonts[0]); // 18px font
+SouthExec\main.cpp:4858:    ImVec2 titlePos = ImVec2(popupX + 15.0f, popupY + floorf((headerH - ImGui::GetFontSize()) * 0.5f));
+SouthExec\main.cpp:4859:    drawList->AddText(titlePos, IM_COL32(230, 230, 230, 255), "Spawn Vehicle by Model");
+SouthExec\main.cpp:4864:    ImGui::SetNextWindowSize(ImVec2(popupW - 20.0f, 34.0f));
+SouthExec\main.cpp:4870:    ImGui::PushItemWidth(popupW - 20.0f);
+SouthExec\main.cpp:4905:    ImGui::PushFont(io.Fonts->Fonts[2]); // 15px font
+SouthExec\main.cpp:4907:    ImVec2 helperPos = ImVec2(popupX + floorf((popupW - helperS.x) * 0.5f), popupY + headerH + 50.0f);
+SouthExec\main.cpp:4908:    drawList->AddText(helperPos, IM_COL32(150, 150, 150, 255), "Press ENTER to spawn, ESC to cancel");
+SouthExec\main.cpp:4924:    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 18.0f);
+SouthExec\main.cpp:4925:    io.Fonts->AddFontFromMemoryTTF((void*)font_awesome_bytes, sizeof(font_awesome_bytes), 18.0f, &config, ranges);
+SouthExec\main.cpp:4927:    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 20.0f);
+SouthExec\main.cpp:4928:    io.Fonts->AddFontFromMemoryTTF((void*)font_awesome_bytes, sizeof(font_awesome_bytes), 20.0f, &config, ranges);
+SouthExec\main.cpp:4930:    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 15.0f);
+SouthExec\main.cpp:4931:    io.Fonts->AddFontFromMemoryTTF((void*)font_awesome_bytes, sizeof(font_awesome_bytes), 15.0f, &config, ranges);
+SouthExec\main.cpp:4935:    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\seguisb.ttf", 18.0f, &boldConfig);
+SouthExec\main.cpp:4937:    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 18.0f);
+SouthExec\main.cpp:4945:// We use C-style I/O (fopen/fprintf) because it doesn't have destructors
+SouthExec\main.cpp:4947:// Ardium - WndProc + hook Present
+SouthExec\main.cpp:4959:        if (currentTime - lastScrollTime > 100) {
+SouthExec\main.cpp:4963:                g_FreecamFeatureIdx--;
+SouthExec\main.cpp:4964:                if (g_FreecamFeatureIdx < 0) g_FreecamFeatureIdx = g_NumFreecamFeatures - 1;
+SouthExec\main.cpp:4967:            } else if (wheelAccumulator <= -100) {
+SouthExec\main.cpp:5010:        if (SUCCEEDED(pSwapChain->GetDevice(__uuidof(ID3D11Device), (void**)&pDevice)))
+SouthExec\main.cpp:5012:            pDevice->GetImmediateContext(&pContext);
+SouthExec\main.cpp:5014:            pSwapChain->GetDesc(&sd);
+SouthExec\main.cpp:5017:            pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (LPVOID*)&pBackBuffer);
+SouthExec\main.cpp:5018:            pDevice->CreateRenderTargetView(pBackBuffer, NULL, &mainRenderTargetView);
+SouthExec\main.cpp:5019:            pBackBuffer->Release();
+SouthExec\main.cpp:5077:            Address::Get()->Load();
+SouthExec\main.cpp:5236:    if (!South::Engine::Get()->Init()) {
+SouthExec\main.cpp:5249:    auto resources = rm->getAllResources();
+SouthExec\main.cpp:5256:        std::string resName = res->GetName();
+SouthExec\main.cpp:5266:        std::function<bool(std::string)> SaveFile = [&](std::string fileName) -> bool {
+SouthExec\main.cpp:5358:        // Fallback basic brute-force (combines prefixes with extensions and common folders)
+SouthExec\main.cpp:5401:// ========== GET LATEST CITIZENFX LOG FILE PATH (ULTRA-FAST & WIN32 SAFE) ==========
+SouthExec\main.cpp:5471:// ========== GET CONNECT CODE FROM CITIZENFX LOG (LIGHTWEIGHT SEEK-TO-END) ==========
+SouthExec\main.cpp:5575:    static int lastPlayerCount = -1;
+SouthExec\main.cpp:5622:            if (!hasChecked && GetTickCount64() - connectionTime > 4000) {
+SouthExec\main.cpp:5646:                urls.push_back("https://servers-frontend.fivem.net/api/servers/single/" + g_ServerJoinCode);
+SouthExec\main.cpp:5685:                            char headerBuffer[128] = "X-CitizenFX-Join-Code";
+SouthExec\main.cpp:5703:                        while (InternetReadFile(hConnect, buffer, sizeof(buffer) - 1, &bytesRead) && bytesRead > 0) {
+SouthExec\main.cpp:5914:    CreateThread(nullptr, 0, [](LPVOID) -> DWORD {
+SouthExec\main.cpp:5947:        // Anti-debugging disabled - only in loader.exe

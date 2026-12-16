@@ -1,0 +1,741 @@
+LRESULT __stdcall WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+    if (g_FreecamActive && uMsg == WM_MOUSEWHEEL) {
+        static int wheelAccumulator = 0;
+        static uint64_t lastScrollTime = 0;
+        uint64_t currentTime = GetTickCount64();
+
+        if (currentTime - lastScrollTime > 100) { // Reduced to 100ms for faster response
+            wheelAccumulator += GET_WHEEL_DELTA_WPARAM(wParam);
+
+            if (wheelAccumulator >= 100) {
+                g_FreecamFeatureIdx--;
+                if (g_FreecamFeatureIdx < 0) g_FreecamFeatureIdx = g_NumFreecamFeatures - 1;
+                wheelAccumulator = 0;
+                lastScrollTime = currentTime;
+            } else if (wheelAccumulator <= -100) {
+                g_FreecamFeatureIdx++;
+                if (g_FreecamFeatureIdx >= g_NumFreecamFeatures) g_FreecamFeatureIdx = 0;
+                wheelAccumulator = 0;
+                lastScrollTime = currentTime;
+            }
+        }
+        return true; 
+    }
+
+    bool handled = ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam);
+    
+    // Jika Menu Utama sedang terbuka dan fitur Block Input diaktifkan
+    if (showMenu && set_BlockInput) {
+        // Blokir semua input keyboard, mouse click, dan control keys (seperti CTRL, ALT, SHIFT, ENTER, dll.)
+        // agar tidak diteruskan ke window game FiveM (tidak bisa ngetik, tidak bisa memicu shortcut game, dsb.)
+        // Namun, biarkan ImGui tetap memproses input tersebut agar menu dapat berfungsi secara penuh.
+        switch (uMsg) {
+            case WM_KEYDOWN:
+            case WM_KEYUP:
+            case WM_SYSKEYDOWN:
+            case WM_SYSKEYUP:
+            case WM_CHAR:
+            case WM_INPUT:
+            case WM_LBUTTONDOWN:
+            case WM_LBUTTONUP:
+            case WM_RBUTTONDOWN:
+            case WM_RBUTTONUP:
+            case WM_MBUTTONDOWN:
+            case WM_MBUTTONUP:
+            case WM_MOUSEMOVE:
+            case WM_MOUSEWHEEL:
+            case WM_XBUTTONDOWN:
+            case WM_XBUTTONUP:
+                return true; // Drop message agar tidak sampai ke game
+        }
+    }
+
+    if (showMenu && handled) return true;
+
+    return CallWindowProc(oWndProc, hWnd, uMsg, wParam, lParam);
+}
+
+static SHORT lastInsertState = 0;
+static SHORT lastDeleteState = 0;
+static SHORT lastRShiftState = 0;
+bool init = false;
+
+HRESULT __stdcall hkPresent(IDXGISwapChain* pSwapChain, UINT SyncInterval, UINT Flags)
+{
+    if (!init)
+    {
+        if (SUCCEEDED(pSwapChain->GetDevice(__uuidof(ID3D11Device), (void**)&pDevice)))
+        {
+            pDevice->GetImmediateContext(&pContext);
+            DXGI_SWAP_CHAIN_DESC sd;
+            pSwapChain->GetDesc(&sd);
+            window = sd.OutputWindow;
+            ID3D11Texture2D* pBackBuffer;
+            pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (LPVOID*)&pBackBuffer);
+            pDevice->CreateRenderTargetView(pBackBuffer, NULL, &mainRenderTargetView);
+            pBackBuffer->Release();
+            oWndProc = (WNDPROC)SetWindowLongPtr(window, GWLP_WNDPROC, (LONG_PTR)WndProc);
+            
+            CoInitialize(NULL);
+
+            InitImGui();
+
+// Load textures synchronously on the main thread. Multithreaded creation using the same device/context crashes GTA V (WIC decoder and D3D11 device are not thread-safe by default).
+            if (!tex_banner) {
+                bool loadedFromFile = false;
+                // 1. Check if custom ardium.jfif exists in current working directory
+                if (std::filesystem::exists("ardium.jfif")) {
+                    loadedFromFile = CreateTextureFromFile(L"ardium.jfif", &tex_banner);
+                }
+                // 2. Check if ardium.jfif exists alongside the injected .dll module
+                if (!loadedFromFile) {
+                    wchar_t modulePath[MAX_PATH];
+                    HMODULE hMod = NULL;
+                    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)&hkPresent, &hMod);
+                    if (hMod && GetModuleFileNameW(hMod, modulePath, MAX_PATH)) {
+                        std::filesystem::path p(modulePath);
+                        std::filesystem::path jfifPath = p.parent_path() / L"ardium.jfif";
+                        if (std::filesystem::exists(jfifPath)) {
+                            loadedFromFile = CreateTextureFromFile(jfifPath.c_str(), &tex_banner);
+                        }
+                    }
+                }
+                // 3. Fallback to embedded banner binary data inside the .dll
+                if (!loadedFromFile || !tex_banner) {
+                    CreateTextureFromMemory(banner_data_new, sizeof(banner_data_new), &tex_banner);
+                }
+            }
+            if (!tex_south_logo) CreateTextureFromMemory(SouthLogo_128, sizeof(SouthLogo_128), &tex_south_logo, 100, 100);
+            CreateTextureFromMemory(tab_executor_png, sizeof(tab_executor_png), &tex_executor);
+            CreateTextureFromMemory(tab_executor_sel_png, sizeof(tab_executor_sel_png), &tex_executor_sel);
+            CreateTextureFromMemory(tab_resources_png, sizeof(tab_resources_png), &tex_resources);
+            CreateTextureFromMemory(tab_resources_sel_png, sizeof(tab_resources_sel_png), &tex_resources_sel);
+            CreateTextureFromMemory(tab_scripts_png, sizeof(tab_scripts_png), &tex_scripts);
+            CreateTextureFromMemory(tab_scripts_sel_png, sizeof(tab_scripts_sel_png), &tex_scripts_sel);
+            CreateTextureFromMemory(tab_options_png, sizeof(tab_options_png), &tex_options);
+            CreateTextureFromMemory(tab_options_sel_png, sizeof(tab_options_sel_png), &tex_options_sel);
+            CreateTextureFromMemory(tab_settings_png, sizeof(tab_settings_png), &tex_settings);
+            CreateTextureFromMemory(tab_settings_sel_png, sizeof(tab_settings_sel_png), &tex_settings_sel);
+            CreateTextureFromMemory(icon_load_png, sizeof(icon_load_png), &tex_load);
+            CreateTextureFromMemory(icon_play_png, sizeof(icon_play_png), &tex_play);
+            CreateTextureFromMemory(icon_stop_png, sizeof(icon_stop_png), &tex_stop);
+            CreateTextureFromMemory(icon_blocker_plus_png, sizeof(icon_blocker_plus_png), &tex_blocker_plus);
+            CreateTextureFromMemory(icon_blocker_minus_png, sizeof(icon_blocker_minus_png), &tex_blocker_minus);
+            CreateTextureFromMemory(logo_gen_silent_png, sizeof(logo_gen_silent_png), &tex_aim_gen);
+            CreateTextureFromMemory(logo_friendlist_png, sizeof(logo_friendlist_png), &tex_aim_friend);
+            CreateTextureFromMemory(logo_other_png, sizeof(logo_other_png), &tex_aim_other);
+            CreateTextureFromMemory(logo_vehicle_crosshair_binary, sizeof(logo_vehicle_crosshair_binary), &tex_vehicle_crosshair);
+            CreateTextureFromMemory(admin_list_png, sizeof(admin_list_png), &tex_admin_list);
+            CreateTextureFromMemory(logo_load_menu_binary, sizeof(logo_load_menu_binary), &tex_load_menu);
+
+            init = true;
+            set_MenuBypass = true;
+            Address::Get()->Load();
+            LoadConfig();
+            NameManager::Manager::Get().Start();
+
+            // Default hotkeys (only if nothing was loaded from config)
+            if (set_MenuKey == 0) set_MenuKey = VK_INSERT;
+            if (g_SouthToggleKey == 0) g_SouthToggleKey = VK_DELETE;
+
+            // Force clear logs immediately on startup
+            g_Logs.clear();
+        }
+        else
+            return oPresent(pSwapChain, SyncInterval, Flags);
+    }
+
+// ------------------------------------------------------------
+		// Mise a jour de l'IP serveur (une seule fois connecte)
+		// ------------------------------------------------------------
+		if (g_pNetLibrary && g_pNetLibrary->m_netIp)
+		{
+			char* ipAddr = g_pNetLibrary->m_netIp;
+			if (ipAddr && strlen(ipAddr) > 2)
+			{
+				std::string srvIp(ipAddr);
+				if (srvIp != g_ServerIp)
+				{
+					g_ServerIp = srvIp;
+					SaveServerInfo();
+				}
+			}
+		}
+
+		// ------------------------------------------------------------
+		// Touche d'ouverture du menu Ardium
+		// ------------------------------------------------------------
+		static bool ardMenuKeyDown = false;
+		bool ardMenuKeyNow = (GetAsyncKeyState(g_MenuKey) & 0x8000) != 0;
+
+		if (ardMenuKeyNow && !ardMenuKeyDown)
+		{
+			g_ShowMenu = !g_ShowMenu;
+			if (g_ShowMenu)
+			{
+				// On rend la main a ImGui et on libere le curseur
+				g_MenuAlpha = 0.0f;
+			}
+			else
+			{
+				// Fermeture : on coupe les popups ouverts
+				g_ShowKeyPopup = false;
+				g_ShowDeletePopup = false;
+			}
+		}
+		ardMenuKeyDown = ardMenuKeyNow;
+
+		// ------------------------------------------------------------
+		// Touche in-game (par defaut DELETE) : ouvre/ferme le menu
+		// ------------------------------------------------------------
+		static bool ardInGameKeyDown = false;
+		bool ardInGameKeyNow = (GetAsyncKeyState(g_InGameKey) & 0x8000) != 0;
+
+		if (ardInGameKeyNow && !ardInGameKeyDown && g_InGameKey != 0)
+		{
+			g_ShowMenu = !g_ShowMenu;
+			g_MenuAlpha = 0.0f;
+		}
+		ardInGameKeyDown = ardInGameKeyNow;
+
+		// ------------------------------------------------------------
+		// Keybinds d'items (uniquement hors saisie de texte)
+		// ------------------------------------------------------------
+		if (!g_ImGuiWantsKeyboard)
+		{
+			for (auto& bind : g_ItemBinds)
+			{
+				if (bind.key == 0 || !bind.enabled)
+					continue;
+
+				bool down = (GetAsyncKeyState(bind.key) & 0x8000) != 0;
+				if (down && !bind.wasDown)
+					QueueItemAction(bind.itemName, bind.arg);
+
+				bind.wasDown = down;
+			}
+		}
+
+		// ------------------------------------------------------------
+		// Animation d'apparition / disparition du menu
+		// ------------------------------------------------------------
+		float ardTargetAlpha = g_ShowMenu ? 1.0f : 0.0f;
+		g_MenuAlpha += (ardTargetAlpha - g_MenuAlpha) * 0.18f;
+		if (g_MenuAlpha < 0.002f) g_MenuAlpha = 0.0f;
+		if (g_MenuAlpha > 0.998f) g_MenuAlpha = 1.0f;
+
+// ------------------------------------------------------------
+		// Rendu ImGui (uniquement si le menu est visible)
+		// ------------------------------------------------------------
+		if (g_MenuAlpha > 0.0f)
+		{
+			ImGui_ImplDX11_NewFrame();
+			ImGui_ImplWin32_NewFrame();
+			ImGui::NewFrame();
+
+			// Palette Ardium : rose-violet, accent #FF4FA3
+			const ImVec4 ardAccent    = ImVec4(1.00f, 0.31f, 0.64f, 1.00f);
+			const ImVec4 ardAccentDim = ImVec4(1.00f, 0.31f, 0.64f, 0.35f);
+			const ImVec4 ardBg         = ImVec4(0.06f, 0.05f, 0.09f, 0.96f);
+			const ImVec4 ardBgDeep     = ImVec4(0.04f, 0.03f, 0.06f, 0.98f);
+			const ImVec4 ardText       = ImVec4(0.94f, 0.93f, 0.97f, 1.00f);
+			const ImVec4 ardTextDim    = ImVec4(0.62f, 0.60f, 0.68f, 1.00f);
+
+			// Application de l'alpha global sur toute la fenetre
+			ImGui::PushStyleVar(ImGuiStyleVar_Alpha, g_MenuAlpha);
+
+			ImGui::PushStyleColor(ImGuiCol_WindowBg,         ardBg);
+			ImGui::PushStyleColor(ImGuiCol_ChildBg,          ImVec4(0.08f, 0.07f, 0.11f, 0.85f));
+			ImGui::PushStyleColor(ImGuiCol_PopupBg,          ardBgDeep);
+			ImGui::PushStyleColor(ImGuiCol_Border,           ImVec4(0.24f, 0.20f, 0.30f, 0.75f));
+			ImGui::PushStyleColor(ImGuiCol_Text,             ardText);
+			ImGui::PushStyleColor(ImGuiCol_TextDisabled,     ardTextDim);
+			ImGui::PushStyleColor(ImGuiCol_Button,           ImVec4(0.13f, 0.11f, 0.17f, 0.95f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered,    ImVec4(0.24f, 0.16f, 0.28f, 1.00f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive,     ardAccent);
+			ImGui::PushStyleColor(ImGuiCol_Header,           ardAccentDim);
+			ImGui::PushStyleColor(ImGuiCol_HeaderHovered,    ImVec4(1.00f, 0.31f, 0.64f, 0.55f));
+			ImGui::PushStyleColor(ImGuiCol_HeaderActive,     ardAccent);
+			ImGui::PushStyleColor(ImGuiCol_FrameBg,          ImVec4(0.11f, 0.09f, 0.15f, 0.95f));
+			ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,   ImVec4(0.18f, 0.13f, 0.23f, 1.00f));
+			ImGui::PushStyleColor(ImGuiCol_FrameBgActive,    ImVec4(0.24f, 0.16f, 0.30f, 1.00f));
+			ImGui::PushStyleColor(ImGuiCol_CheckMark,        ardAccent);
+			ImGui::PushStyleColor(ImGuiCol_SliderGrab,       ardAccent);
+			ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, ImVec4(1.00f, 0.45f, 0.72f, 1.00f));
+			ImGui::PushStyleColor(ImGuiCol_Separator,        ImVec4(0.24f, 0.20f, 0.30f, 0.75f));
+			ImGui::PushStyleColor(ImGuiCol_ScrollbarBg,      ImVec4(0.05f, 0.04f, 0.07f, 0.60f));
+			ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab,    ImVec4(0.30f, 0.24f, 0.36f, 0.90f));
+
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,   10.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding,     8.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,     6.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,     8.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,  1.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,     ImVec2(0.0f, 0.0f));
+
+			ImGui::SetNextWindowSize(ImVec2(760.0f, 480.0f), ImGuiCond_FirstUseEver);
+			ImGui::SetNextWindowPos(ImVec2(320.0f, 140.0f), ImGuiCond_FirstUseEver);
+
+			ImGuiWindowFlags ardFlags =
+				ImGuiWindowFlags_NoTitleBar |
+				ImGuiWindowFlags_NoResize |
+				ImGuiWindowFlags_NoCollapse |
+				ImGuiWindowFlags_NoScrollbar;
+
+			ImGui::Begin(xs("Ardium"), &g_ShowMenu, ardFlags);
+
+// --------------------------------------------------------
+			// Banniere Ardium (ardium.jfif chargee en texture)
+			// --------------------------------------------------------
+			if (g_ArdiumBanner)
+			{
+				ImVec2 bannerSize = ImVec2(760.0f, 92.0f);
+				ImGui::SetCursorPos(ImVec2(0.0f, 0.0f));
+				ImGui::Image((ImTextureID)g_ArdiumBanner, bannerSize);
+			}
+			else
+			{
+				ImGui::SetCursorPos(ImVec2(0.0f, 0.0f));
+				ImGui::InvisibleButton(xs("##ardBannerPad"), ImVec2(760.0f, 92.0f));
+			}
+
+			// --------------------------------------------------------
+			// Barre laterale des onglets
+			// --------------------------------------------------------
+			ImGui::SetCursorPos(ImVec2(0.0f, 92.0f));
+			ImGui::BeginChild(xs("##ardSidebar"), ImVec2(178.0f, 388.0f), false);
+
+			ImGui::Dummy(ImVec2(0.0f, 8.0f));
+
+			const char* ardTabs[] = {
+				xs("Joueur"),
+				xs("Vehicule"),
+				xs("Armes"),
+				xs("Monde"),
+				xs("Ressources"),
+				xs("Reglages")
+			};
+
+			for (int i = 0; i < ARD_TAB_COUNT; i++)
+			{
+				bool selected = (g_CurrentTab == i);
+
+				if (selected)
+				{
+					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.00f, 0.31f, 0.64f, 0.22f));
+					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.00f, 0.45f, 0.72f, 1.00f));
+				}
+
+				ImGui::SetCursorPosX(10.0f);
+				if (ImGui::Button(ardTabs[i], ImVec2(158.0f, 34.0f)))
+					g_CurrentTab = i;
+
+				if (selected)
+					ImGui::PopStyleColor(2);
+
+				ImGui::Dummy(ImVec2(0.0f, 2.0f));
+			}
+
+			// Pied de la sidebar : etat de connexion serveur
+			ImGui::SetCursorPosY(340.0f);
+			ImGui::SetCursorPosX(12.0f);
+			if (g_ServerIp.empty())
+				ImGui::TextColored(ImVec4(0.62f, 0.60f, 0.68f, 1.00f), xs("Hors ligne"));
+			else
+				ImGui::TextColored(ImVec4(0.42f, 0.90f, 0.55f, 1.00f), xs("Connecte"));
+
+			ImGui::SetCursorPosX(12.0f);
+			ImGui::TextDisabled(xs("v1.0.0"));
+
+			ImGui::EndChild();
+
+			// --------------------------------------------------------
+			// Zone de contenu (a droite de la sidebar)
+			// --------------------------------------------------------
+			ImGui::SameLine();
+			ImGui::BeginChild(xs("##ardContent"), ImVec2(582.0f, 388.0f), false);
+
+			ImGui::Dummy(ImVec2(0.0f, 6.0f));
+			ImGui::Indent(10.0f);
+
+			DrawSouthMenu();
+
+// ============================================================
+		// Contenu des onglets
+		// ============================================================
+		void DrawSouthMenu()
+		{
+			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 9.0f));
+
+			switch (g_CurrentTab)
+			{
+			// --------------------------------------------------------
+			// Onglet Joueur
+			// --------------------------------------------------------
+			case ARD_TAB_PLAYER:
+			{
+				DrawSectionTitle(xs("Joueur"));
+
+				ImGui::TextDisabled(xs("Etat"));
+				FeatureToggle(xs("Invincible"), &g_GodMode);
+				FeatureToggle(xs("Infinite stamina"), &g_InfiniteStamina);
+				FeatureToggle(xs("Infinite oxygen"), &g_InfiniteOxygen);
+				FeatureToggle(xs("Never wanted"), &g_NeverWanted);
+				FeatureToggle(xs("No ragdoll"), &g_NoRagdoll);
+				FeatureToggle(xs("Super jump"), &g_SuperJump);
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::Separator();
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+
+				ImGui::TextDisabled(xs("Vitesse"));
+				ImGui::SetNextItemWidth(240.0f);
+				ImGui::SliderFloat(xs("##ardSpeed"), &g_MoveSpeed, 1.0f, 8.0f, "x%.1f");
+
+				ImGui::Dummy(ImVec2(0.0f, 4.0f));
+				ImGui::TextDisabled(xs("Hauteur de saut"));
+				ImGui::SetNextItemWidth(240.0f);
+				ImGui::SliderFloat(xs("##ardJump"), &g_JumpHeight, 1.0f, 6.0f, "%.1f");
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::Separator();
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+
+				ImGui::TextDisabled(xs("Actions"));
+				if (ImGui::Button(xs("Soigner"), ImVec2(150.0f, 30.0f)))
+					QueueAction(ARD_ACT_HEAL);
+
+				ImGui::SameLine();
+				if (ImGui::Button(xs("Reanimer"), ImVec2(150.0f, 30.0f)))
+					QueueAction(ARD_ACT_REVIVE);
+
+				ImGui::SameLine();
+				if (ImGui::Button(xs("Repositionner"), ImVec2(150.0f, 30.0f)))
+					QueueAction(ARD_ACT_RESPAWN);
+
+				break;
+			}
+
+			// --------------------------------------------------------
+			// Onglet Vehicule
+			// --------------------------------------------------------
+			case ARD_TAB_VEHICLE:
+			{
+				DrawSectionTitle(xs("Vehicule"));
+
+				ImGui::TextDisabled(xs("Etat"));
+				FeatureToggle(xs("Invincible"), &g_VehGodMode);
+				FeatureToggle(xs("Moteur infini"), &g_VehInfiniteEngine);
+				FeatureToggle(xs("Pneus increvables"), &g_VehNoTireBurst);
+				FeatureToggle(xs("Ne pas etre projete"), &g_VehSeatbelt);
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::Separator();
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+
+				ImGui::TextDisabled(xs("Multiplicateur de puissance"));
+				ImGui::SetNextItemWidth(240.0f);
+				ImGui::SliderFloat(xs("##ardVehPower"), &g_VehPower, 1.0f, 10.0f, "x%.1f");
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::TextDisabled(xs("Actions"));
+				if (ImGui::Button(xs("Reparer"), ImVec2(150.0f, 30.0f)))
+					QueueAction(ARD_ACT_VEH_REPAIR);
+
+				ImGui::SameLine();
+				if (ImGui::Button(xs("Faire le plein"), ImVec2(150.0f, 30.0f)))
+					QueueAction(ARD_ACT_VEH_REFUEL);
+
+				ImGui::SameLine();
+				if (ImGui::Button(xs("Retourner"), ImVec2(150.0f, 30.0f)))
+					QueueAction(ARD_ACT_VEH_FLIP);
+
+				break;
+			}
+
+// --------------------------------------------------------
+			// Onglet Armes
+			// --------------------------------------------------------
+			case ARD_TAB_WEAPONS:
+			{
+				DrawSectionTitle(xs("Armes"));
+
+				ImGui::TextDisabled(xs("Tir"));
+				FeatureToggle(xs("Munitions infinies"), &g_InfiniteAmmo);
+				FeatureToggle(xs("Pas de recul"), &g_NoRecoil);
+				FeatureToggle(xs("Pas de dispersion"), &g_NoSpread);
+				FeatureToggle(xs("Tir rapide"), &g_RapidFire);
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::Separator();
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+
+				ImGui::TextDisabled(xs("Degats"));
+				ImGui::SetNextItemWidth(240.0f);
+				ImGui::SliderFloat(xs("##ardDmg"), &g_DamageMultiplier, 1.0f, 20.0f, "x%.1f");
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::Separator();
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+
+				ImGui::TextDisabled(xs("Donner une arme"));
+				ImGui::SetNextItemWidth(300.0f);
+				ImGui::InputText(xs("##ardWeaponName"), g_WeaponBuffer, sizeof(g_WeaponBuffer));
+				ImGui::SameLine();
+				if (ImGui::Button(xs("Donner"), ImVec2(110.0f, 0.0f)))
+					QueueAction(ARD_ACT_GIVE_WEAPON);
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				if (ImGui::Button(xs("Recharger les munitions"), ImVec2(240.0f, 30.0f)))
+					QueueAction(ARD_ACT_REFILL_AMMO);
+
+				break;
+			}
+
+			// --------------------------------------------------------
+			// Onglet Monde
+			// --------------------------------------------------------
+			case ARD_TAB_WORLD:
+			{
+				DrawSectionTitle(xs("Monde"));
+
+				ImGui::TextDisabled(xs("Environnement"));
+				FeatureToggle(xs("Temps gele"), &g_FreezeTime);
+				FeatureToggle(xs("Meteo figee"), &g_FreezeWeather);
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::TextDisabled(xs("Heure"));
+				ImGui::SetNextItemWidth(240.0f);
+				ImGui::SliderInt(xs("##ardHour"), &g_WorldHour, 0, 23, "%dh");
+
+				ImGui::Dummy(ImVec2(0.0f, 4.0f));
+				ImGui::TextDisabled(xs("Meteo"));
+				ImGui::SetNextItemWidth(240.0f);
+				const char* ardWeather[] = { "EXTRASUNNY", "CLEAR", "CLOUDS", "OVERCAST", "RAIN", "THUNDER", "FOG", "SMOG" };
+				ImGui::Combo(xs("##ardWeather"), &g_WeatherIndex, ardWeather, IM_ARRAYSIZE(ardWeather));
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::Separator();
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+
+				ImGui::TextDisabled(xs("Trafic et population"));
+				FeatureToggle(xs("Freeze trafic"), &g_FreezeTraffic);
+				FeatureToggle(xs("Freeze pietons"), &g_FreezePeds);
+
+				break;
+			}
+
+			// --------------------------------------------------------
+			// Onglet Ressources
+			// --------------------------------------------------------
+			case ARD_TAB_RESOURCES:
+			{
+				DrawSectionTitle(xs("Ressources"));
+
+				ImGui::TextDisabled(xs("Liste des ressources du serveur"));
+
+				ImGui::Dummy(ImVec2(0.0f, 4.0f));
+				ImGui::BeginChild(xs("##ardResList"), ImVec2(540.0f, 260.0f), true);
+
+				if (g_ResourceList.empty())
+				{
+					ImGui::TextDisabled(xs("Aucune ressource detectee."));
+				}
+				else
+				{
+					for (auto& res : g_ResourceList)
+					{
+						ImGui::TextUnformatted(res.c_str());
+					}
+				}
+
+				ImGui::EndChild();
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				if (ImGui::Button(xs("Rafraichir"), ImVec2(160.0f, 30.0f)))
+					RefreshResourceList();
+
+				break;
+			}
+
+// --------------------------------------------------------
+			// Onglet Reglages
+			// --------------------------------------------------------
+			case ARD_TAB_SETTINGS:
+			{
+				DrawSectionTitle(xs("Reglages"));
+
+				ImGui::TextDisabled(xs("Touche d'ouverture du menu"));
+				if (ImGui::Button(xs("Changer la touche"), ImVec2(200.0f, 30.0f)))
+				{
+					g_PendingKeyTarget = ARD_KEY_MENU;
+					g_ShowKeyPopup = true;
+				}
+				ImGui::SameLine();
+				ImGui::TextColored(ImVec4(1.00f, 0.45f, 0.72f, 1.00f), "%s", GetKeyName(g_MenuKey));
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::TextDisabled(xs("Touche in-game"));
+				if (ImGui::Button(xs("Changer la touche"), ImVec2(200.0f, 30.0f)))
+				{
+					g_PendingKeyTarget = ARD_KEY_INGAME;
+					g_ShowKeyPopup = true;
+				}
+				ImGui::SameLine();
+				ImGui::TextColored(ImVec4(1.00f, 0.45f, 0.72f, 1.00f), "%s", GetKeyName(g_InGameKey));
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				ImGui::Separator();
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+
+				ImGui::TextDisabled(xs("Keybinds d'items"));
+				ImGui::TextDisabled(xs("Chaque item du serveur peut etre lie a une touche."));
+
+				ImGui::Dummy(ImVec2(0.0f, 4.0f));
+				ImGui::BeginChild(xs("##ardBindsList"), ImVec2(540.0f, 150.0f), true);
+
+				if (g_ItemBinds.empty())
+				{
+					ImGui::TextDisabled(xs("Aucun keybind configure."));
+				}
+				else
+				{
+					int bindIndex = 0;
+					for (auto& bind : g_ItemBinds)
+					{
+						ImGui::PushID(bindIndex);
+
+						ImGui::Checkbox(xs("##ardBindOn"), &bind.enabled);
+						ImGui::SameLine();
+						ImGui::TextUnformatted(bind.itemName.c_str());
+						ImGui::SameLine(300.0f);
+
+						if (ImGui::Button(GetKeyName(bind.key), ImVec2(110.0f, 24.0f)))
+						{
+							g_PendingKeyTarget = ARD_KEY_BIND;
+							g_PendingBindIndex = bindIndex;
+							g_ShowKeyPopup = true;
+						}
+
+						ImGui::SameLine();
+						if (ImGui::Button(xs("X"), ImVec2(26.0f, 24.0f)))
+						{
+							g_DeleteBindIndex = bindIndex;
+							g_ShowDeletePopup = true;
+						}
+
+						ImGui::PopID();
+						bindIndex++;
+					}
+				}
+
+				ImGui::EndChild();
+
+				ImGui::Dummy(ImVec2(0.0f, 6.0f));
+				if (ImGui::Button(xs("Ajouter un keybind"), ImVec2(220.0f, 30.0f)))
+					g_ShowAddBindPopup = true;
+
+				break;
+			}
+
+			default:
+				break;
+			}
+
+			ImGui::Unindent(10.0f);
+			ImGui::PopStyleVar();
+		}
+
+// --------------------------------------------------------
+			// Popups (hors de la child de contenu)
+			// --------------------------------------------------------
+			ImGui::EndChild();
+
+			if (g_ShowKeyPopup)
+			{
+				ImGui::OpenPopup(xs("##ardKeyPopup"));
+
+				if (ImGui::BeginPopupModal(xs("##ardKeyPopup"), nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					ImGui::TextDisabled(xs("Appuie sur la touche voulue."));
+					ImGui::TextDisabled(xs("ECHAP annule."));
+
+					for (int vk = 1; vk < 255; vk++)
+					{
+						if (vk == VK_ESCAPE)
+							continue;
+
+						if (GetAsyncKeyState(vk) & 0x8000)
+						{
+							if (g_PendingKeyTarget == ARD_KEY_MENU)
+								g_MenuKey = vk;
+							else if (g_PendingKeyTarget == ARD_KEY_INGAME)
+								g_InGameKey = vk;
+							else if (g_PendingKeyTarget == ARD_KEY_BIND && g_PendingBindIndex >= 0
+								&& g_PendingBindIndex < (int)g_ItemBinds.size())
+								g_ItemBinds[g_PendingBindIndex].key = vk;
+
+							SaveConfig();
+							g_ShowKeyPopup = false;
+							ImGui::CloseCurrentPopup();
+						}
+					}
+
+					if (GetAsyncKeyState(VK_ESCAPE) & 0x8000)
+					{
+						g_ShowKeyPopup = false;
+						ImGui::CloseCurrentPopup();
+					}
+
+					ImGui::EndPopup();
+				}
+			}
+
+			if (g_ShowDeletePopup)
+			{
+				ImGui::OpenPopup(xs("##ardDelPopup"));
+
+				if (ImGui::BeginPopupModal(xs("##ardDelPopup"), nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					ImGui::Text(xs("Supprimer ce keybind ?"));
+
+					if (ImGui::Button(xs("Oui"), ImVec2(100.0f, 28.0f)))
+					{
+						if (g_DeleteBindIndex >= 0 && g_DeleteBindIndex < (int)g_ItemBinds.size())
+							g_ItemBinds.erase(g_ItemBinds.begin() + g_DeleteBindIndex);
+
+						SaveConfig();
+						g_ShowDeletePopup = false;
+						ImGui::CloseCurrentPopup();
+					}
+
+					ImGui::SameLine();
+					if (ImGui::Button(xs("Non"), ImVec2(100.0f, 28.0f)))
+					{
+						g_ShowDeletePopup = false;
+						ImGui::CloseCurrentPopup();
+					}
+
+					ImGui::EndPopup();
+				}
+			}
+
+			ImGui::End();
+
+			ImGui::PopStyleVar(6);
+			ImGui::PopStyleColor(19);
+			ImGui::PopStyleVar();
+		}
+
+		// ------------------------------------------------------------
+		// Envoi du rendu a DX11
+		// ------------------------------------------------------------
+		ImGui::Render();
+		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+	}
+
+	// ------------------------------------------------------------
+	// Appel de Present original
+	// ------------------------------------------------------------
+	return oPresent(pSwapChain, SyncInterval, Flags);
+}
